@@ -712,6 +712,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get assetTypeStock => 'Chứng khoán';
 
   @override
+  String get assetTypeCash => 'Tiền mặt';
+
+  @override
+  String get cashAmountLabel => 'Số tiền';
+
+  @override
   String get assetFormTitleAdd => 'Thêm tài sản';
 
   @override
@@ -1140,4 +1146,227 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewAllButton => 'Xem tất cả';
+
+  @override
+  String get settingsDataHeader => 'Dữ liệu';
+
+  @override
+  String get settingsDataFolderTitle => 'Thư mục dữ liệu';
+
+  @override
+  String get settingsDeleteBackupsTitle => 'Xoá các bản sao lưu cũ';
+
+  @override
+  String settingsBackupCount(String count) {
+    return '$count bản sao lưu (.bak)';
+  }
+
+  @override
+  String get settingsResetTitle => 'Đặt lại dữ liệu hiện tại';
+
+  @override
+  String get settingsResetSubtitle =>
+      'Xoá hết, quay về như mới cài (tự sao lưu trước)';
+
+  @override
+  String get deleteBackupsConfirmTitle => 'XOÁ bản sao lưu cũ?';
+
+  @override
+  String deleteBackupsConfirmBody(String count) {
+    return 'Bạn đang XOÁ $count bản sao lưu cũ (.bak). Dữ liệu đang dùng không bị ảnh hưởng, nhưng sau đó không khôi phục được từ các bản này nữa.\n\nBạn có chắc chắn không?';
+  }
+
+  @override
+  String get deleteBackupsConfirmButton => 'Xoá bản sao lưu';
+
+  @override
+  String deleteBackupsDone(String count) {
+    return 'Đã xoá $count bản sao lưu';
+  }
+
+  @override
+  String get noBackups => 'Không có bản sao lưu nào';
+
+  @override
+  String get resetConfirmTitle => 'ĐẶT LẠI dữ liệu hiện tại?';
+
+  @override
+  String get resetConfirmBody =>
+      'Bạn đang ĐẶT LẠI dữ liệu: toàn bộ ví, giao dịch, nợ, kế hoạch, sự kiện, mục tiêu và tài sản sẽ bị xoá, app quay về như mới cài. Trước đó app tự sao lưu ra một file .bak.\n\nBạn có chắc chắn không?';
+
+  @override
+  String get resetConfirmButton => 'Đặt lại';
+
+  @override
+  String resetDone(String file) {
+    return 'Đã đặt lại dữ liệu. Bản sao lưu: $file';
+  }
+
+  @override
+  String get resetDoneNoBackup => 'Đã đặt lại dữ liệu';
+
+  @override
+  String get dailySpendingTitle => 'Chi tiêu mỗi ngày';
+
+  @override
+  String get dailyColToday => 'Hôm nay';
+
+  @override
+  String get dailyColWeekAvg => 'TB/ngày tuần';
+
+  @override
+  String get dailyColMonthAvg => 'TB/ngày tháng';
+
+  @override
+  String get dailyRowTotal => 'Tổng chi';
+
+  @override
+  String get dailyRowFood => 'Ăn uống';
+
+  @override
+  String get dailyRowShopping => 'Mua sắm';
+
+  @override
+  String get dailyRowUnplanned => 'Ngoại lệ';
+
+  @override
+  String get dailyRecentDays => '7 ngày gần đây';
+
+  @override
+  String dailyDayDetail(String food, String shopping, String unplanned) {
+    return 'Ăn uống $food · Mua sắm $shopping · Ngoại lệ $unplanned';
+  }
+
+  @override
+  String dailyAboveAvg(String period, String amount) {
+    return 'Cao hơn trung bình $period ($amount/ngày)';
+  }
+
+  @override
+  String dailyBelowAvg(String period, String amount) {
+    return 'Thấp hơn trung bình $period ($amount/ngày)';
+  }
+
+  @override
+  String dailyEqualAvg(String period, String amount) {
+    return 'Bằng trung bình $period ($amount/ngày)';
+  }
+
+  @override
+  String get dailyPeriodWeek => 'tuần';
+
+  @override
+  String get dailyPeriodMonth => 'tháng';
+
+  @override
+  String get dailyWeekShort => 'Tuần';
+
+  @override
+  String get dailyMonthShort => 'Tháng';
+
+  @override
+  String get dailyNote =>
+      'Ngoại lệ: chi gắn cờ ngoài kế hoạch hoặc thuộc danh mục không có dự kiến trong tháng. Trung bình = tổng chi các ngày đã qua của tuần/tháng (gồm hôm nay) ÷ số ngày đó.';
+
+  @override
+  String get allowanceTitle => 'Mức nên tiêu mỗi ngày';
+
+  @override
+  String get allowanceLeftThisMonth => 'Còn lại tháng này (thu − chi)';
+
+  @override
+  String get allowancePlannedUnspent => 'Dự chi tháng này chưa chi';
+
+  @override
+  String get allowanceFreeToSpend => 'Còn được tiêu';
+
+  @override
+  String allowancePerDay(String amount, String days) {
+    return '≈ $amount mỗi ngày cho $days ngày còn lại (gồm hôm nay)';
+  }
+
+  @override
+  String allowanceOver(String amount) {
+    return 'Thiếu $amount so với dự chi còn lại của tháng — nên hạn chế chi thêm.';
+  }
+
+  @override
+  String get compareTitle => 'So sánh các tuần / tháng';
+
+  @override
+  String get compareColumnTitle => 'Thu – chi từng kỳ';
+
+  @override
+  String get compareLineTitle => 'Chi theo nhóm từng kỳ';
+
+  @override
+  String compareAvgPerDay(String amount) {
+    return 'TB $amount/ngày';
+  }
+
+  @override
+  String get compareSoFar => 'đến nay';
+
+  @override
+  String get compareNote =>
+      'Kỳ hiện tại chỉ tính đến hôm nay, kỳ bị khoảng chọn cắt ngang chỉ tính phần trong khoảng; so % theo chi trung bình mỗi ngày nên so được kỳ chưa hết với kỳ đã trọn.';
+
+  @override
+  String compareNWeeks(String n) {
+    return '$n tuần';
+  }
+
+  @override
+  String compareNMonths(String n) {
+    return '$n tháng';
+  }
+
+  @override
+  String get comparePartial => 'một phần';
+
+  @override
+  String compareRangeLimitedWeeks(String n) {
+    return 'Tối đa $n tuần — đã dời ngày bắt đầu.';
+  }
+
+  @override
+  String compareRangeLimitedMonths(String n) {
+    return 'Tối đa $n tháng — đã dời ngày bắt đầu.';
+  }
+
+  @override
+  String get dayChartTitle => 'Chi tiêu các ngày';
+
+  @override
+  String get dayChartFrom => 'Từ';
+
+  @override
+  String get dayChartTo => 'Đến';
+
+  @override
+  String get dayChartThisMonth => 'Tháng này';
+
+  @override
+  String get dayChartLastMonth => 'Tháng trước';
+
+  @override
+  String get dayChartOther => 'Chi khác';
+
+  @override
+  String dayChartAvgLine(String amount) {
+    return 'Trung bình $amount/ngày';
+  }
+
+  @override
+  String dayChartSummary(String total, String days, String max, String date) {
+    return 'Tổng $total · $days ngày · cao nhất $max ($date)';
+  }
+
+  @override
+  String dayChartRangeLimited(String days) {
+    return 'Tối đa $days ngày — đã dời ngày bắt đầu.';
+  }
+
+  @override
+  String get dayChartNoData => 'Không có khoản chi nào trong khoảng này';
 }

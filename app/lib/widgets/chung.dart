@@ -217,15 +217,29 @@ class TieuDeMuc extends StatelessWidget {
   }
 }
 
-Future<bool> xacNhan(BuildContext context, String cauHoi, {String? dongY}) async {
+/// Hộp xác nhận. [nguyHiem]: nút đồng ý màu đỏ (xoá, đặt lại...).
+Future<bool> xacNhan(
+  BuildContext context,
+  String cauHoi, {
+  String? dongY,
+  String? tieuDe,
+  bool nguyHiem = false,
+}) async {
   final t = AppLocalizations.of(context);
+  final cs = Theme.of(context).colorScheme;
   final kq = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
+      icon: nguyHiem ? Icon(Icons.warning_amber_rounded, color: cs.error) : null,
+      title: tieuDe == null ? null : Text(tieuDe),
       content: Text(cauHoi),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.commonCancel)),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(dongY ?? t.commonDelete)),
+        FilledButton(
+          style: nguyHiem ? FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError) : null,
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(dongY ?? t.commonDelete),
+        ),
       ],
     ),
   );

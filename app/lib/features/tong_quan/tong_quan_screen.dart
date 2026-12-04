@@ -17,7 +17,10 @@ import '../cai_dat/cai_dat_screen.dart';
 import '../cai_dat/tro_giup_screen.dart';
 import '../no/no_screen.dart';
 import '../vi/vi_screen.dart';
+import 'chi_cac_ngay_widget.dart';
+import 'chi_tieu_ngay_widget.dart';
 import 'muc_tieu_widget.dart';
+import 'so_sanh_ky_widget.dart';
 
 class TongQuanScreen extends StatefulWidget {
   const TongQuanScreen({super.key});
@@ -58,6 +61,9 @@ class _TongQuanScreenState extends State<TongQuanScreen> {
         children: [
           const MucTieuMuc(),
           const _CacVi(),
+          const ChiTieuMoiNgayMuc(),
+          const ChiCacNgayMuc(),
+          const SoSanhKyMuc(),
 
           // ---------------- Chọn kỳ + tổng thu chi
           Padding(

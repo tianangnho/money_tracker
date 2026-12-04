@@ -97,6 +97,138 @@ class BieuDoThuChi extends StatelessWidget {
   }
 }
 
+// ---------------------------------------------------------------- Cột chồng + đường trung bình
+
+class PhanCot {
+  final String ten;
+  final Color mau;
+  const PhanCot(this.ten, this.mau);
+}
+
+/// Mỗi cột là tổng các phần chồng lên nhau ([giaTri][cột][phần]); [trungBinh] vẽ thành đường ngang nét đứt.
+class BieuDoCotChong extends StatelessWidget {
+  final List<PhanCot> phan;
+  final List<List<int>> giaTri;
+  final List<String> nhan;
+
+  /// Nhãn đầy đủ khi chạm vào cột (vd ngày đầy đủ).
+  final List<String> nhanDai;
+  final int? trungBinh;
+  final String? nhanTrungBinh;
+  const BieuDoCotChong({
+    super.key,
+    required this.phan,
+    required this.giaTri,
+    required this.nhan,
+    required this.nhanDai,
+    this.trungBinh,
+    this.nhanTrungBinh,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tong = [for (final c in giaTri) c.fold<int>(0, (s, v) => s + v)];
+    final maxY = math.max(tong.fold<int>(0, math.max), trungBinh ?? 0).toDouble();
+    final buoc = _buocTruc(math.max(maxY, 1));
+    final soCot = giaTri.length;
+    final buocNhan = math.max(1, (soCot / 8).ceil());
+    final rong = soCot > 45 ? 3.0 : (soCot > 20 ? 6.0 : 12.0);
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 220,
+      child: BarChart(
+        BarChartData(
+          maxY: math.max(1, (maxY / buoc).ceil()) * buoc,
+          alignment: BarChartAlignment.spaceAround,
+          gridData: FlGridData(show: true, drawVerticalLine: false, horizontalInterval: buoc),
+          borderData: FlBorderData(show: false),
+          extraLinesData: ExtraLinesData(
+            horizontalLines: [
+              if (trungBinh != null && trungBinh! > 0)
+                HorizontalLine(
+                  y: trungBinh!.toDouble(),
+                  color: cs.primary,
+                  strokeWidth: 1.5,
+                  dashArray: [6, 4],
+                  label: HorizontalLineLabel(
+                    show: nhanTrungBinh != null,
+                    alignment: Alignment.topRight,
+                    style: TextStyle(fontSize: 10, color: cs.primary),
+                    labelResolver: (_) => nhanTrungBinh ?? '',
+                  ),
+                ),
+            ],
+          ),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(),
+            rightTitles: const AxisTitles(),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                interval: buoc,
+                getTitlesWidget: (v, meta) => _nhanTruc(tienGon(v), context),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 22,
+                getTitlesWidget: (v, meta) {
+                  final i = v.toInt();
+                  if (i < 0 || i >= nhan.length || i % buocNhan != 0) return const SizedBox.shrink();
+                  return Padding(padding: const EdgeInsets.only(top: 4), child: _nhanTruc(nhan[i], context));
+                },
+              ),
+            ),
+          ),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (_) => cs.inverseSurface,
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                [
+                  '${nhanDai[group.x]}: ${tien(tong[group.x])}',
+                  for (var j = 0; j < phan.length; j++)
+                    if (giaTri[group.x][j] > 0) '${phan[j].ten}: ${tien(giaTri[group.x][j])}',
+                ].join('\n'),
+                TextStyle(color: cs.onInverseSurface, fontSize: 12),
+              ),
+            ),
+          ),
+          barGroups: [
+            for (var i = 0; i < soCot; i++)
+              BarChartGroupData(
+                x: i,
+                barRods: [
+                  BarChartRodData(
+                    toY: tong[i].toDouble(),
+                    width: rong,
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.zero,
+                    rodStackItems: () {
+                      var day = 0.0;
+                      return [
+                        for (var j = 0; j < phan.length; j++)
+                          () {
+                            final tren = day + giaTri[i][j];
+                            final item = BarChartRodStackItem(day, tren, phan[j].mau);
+                            day = tren;
+                            return item;
+                          }(),
+                      ];
+                    }(),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------- Donut + bảng xếp hạng
 
 class LatBieuDo {

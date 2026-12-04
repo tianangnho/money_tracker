@@ -1,6 +1,6 @@
 // Kho lưu trữ: giao diện chung + bản SQLite (chạy trên máy) + bản bộ nhớ (dùng khi test).
 
-import 'dart:io' show Directory, Platform;
+import 'dart:io' show Directory, File, Platform;
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -9,6 +9,34 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart' show databaseFactoryFfi, sq
 import 'du_lieu_gia_dinh.dart';
 import 'du_lieu_mac_dinh.dart';
 import 'models.dart';
+
+/// Phiên bản cấu trúc CSDL mà bản app này dùng (lưu trong PRAGMA user_version):
+///   1 — bảng ban đầu
+///   2 — nạp kế hoạch gia đình (idea2.md) một lần
+///   3 — giao dịch hoàn tất, ví kế hoạch/sự kiện, mục tiêu và thiết lập app
+///   4 — tài sản tích lũy
+const phienBanCsdl = 4;
+const tenTapTinCsdl = 'money_tracker.db';
+
+/// CSDL được ghi bởi bản app mới hơn bản đang chạy.
+class CsdlMoiHonApp implements Exception {
+  final int phienBanTep;
+  const CsdlMoiHonApp(this.phienBanTep);
+
+  @override
+  String toString() => 'CSDL phiên bản $phienBanTep, app này chỉ hỗ trợ đến $phienBanCsdl';
+}
+
+/// Bản sao lưu nằm cạnh file CSDL: `money_tracker.<...>.bak`
+bool laBanSaoLuu(String duongDan) {
+  final ten = p.basename(duongDan);
+  return ten.startsWith('money_tracker.') && ten.endsWith('.bak');
+}
+
+String _dauThoiGian(DateTime t) {
+  String h(int n) => n.toString().padLeft(2, '0');
+  return '${t.year}${h(t.month)}${h(t.day)}-${h(t.hour)}${h(t.minute)}${h(t.second)}';
+}
 
 const bangVi = 'vi';
 const bangDanhMuc = 'danh_muc';
@@ -28,11 +56,23 @@ abstract class Kho {
 
   /// Xoá mọi dòng có [cot] = [giaTri] (vd xoá giao dịch của một khoản nợ).
   Future<void> xoaTheo(String bang, String cot, int giaTri);
+
+  /// Thư mục chứa file CSDL và bản sao lưu (null với kho trong bộ nhớ).
+  String? get thuMucDuLieu;
+
+  /// Đường dẫn các bản sao lưu (.bak) cạnh file CSDL, mới nhất trước.
+  Future<List<String>> dsBanSaoLuu();
+
+  /// Xoá mọi bản sao lưu cũ. Trả về số file đã xoá.
+  Future<int> xoaBanSaoLuu();
+
+  /// Sao lưu rồi xoá toàn bộ dữ liệu, quay về như mới cài. Trả về đường dẫn bản sao lưu (nếu có).
+  Future<String?> datLai();
 }
 
 const _taoBang = [
   '''
-  CREATE TABLE vi (
+  CREATE TABLE IF NOT EXISTS vi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     loai TEXT NOT NULL,
@@ -45,7 +85,7 @@ const _taoBang = [
     ghi_chu TEXT NOT NULL DEFAULT ''
   )''',
   '''
-  CREATE TABLE danh_muc (
+  CREATE TABLE IF NOT EXISTS danh_muc (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     huong TEXT NOT NULL,
@@ -53,7 +93,7 @@ const _taoBang = [
     mau INTEGER NOT NULL
   )''',
   '''
-  CREATE TABLE giao_dich (
+  CREATE TABLE IF NOT EXISTS giao_dich (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     loai TEXT NOT NULL,
     so_tien INTEGER NOT NULL,
@@ -68,12 +108,11 @@ const _taoBang = [
     vai_tro_no TEXT,
     su_kien_id INTEGER,
     khoan_id INTEGER,
-    nguon_key TEXT UNIQUE,
+    nguon_key TEXT,
     hoan_tat INTEGER NOT NULL DEFAULT 1
   )''',
-  'CREATE INDEX idx_giao_dich_ngay ON giao_dich(ngay)',
   '''
-  CREATE TABLE no (
+  CREATE TABLE IF NOT EXISTS no (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     loai TEXT NOT NULL,
@@ -87,7 +126,7 @@ const _taoBang = [
     tat_toan INTEGER NOT NULL DEFAULT 0
   )''',
   '''
-  CREATE TABLE khoan_ke_hoach (
+  CREATE TABLE IF NOT EXISTS khoan_ke_hoach (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     huong TEXT NOT NULL,
@@ -100,7 +139,7 @@ const _taoBang = [
     ghi_chu TEXT NOT NULL DEFAULT ''
   )''',
   '''
-  CREATE TABLE su_kien (
+  CREATE TABLE IF NOT EXISTS su_kien (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     loai TEXT NOT NULL,
@@ -119,19 +158,19 @@ const _taoBang = [
     bat INTEGER NOT NULL DEFAULT 1
   )''',
   '''
-  CREATE TABLE muc_tieu (
+  CREATE TABLE IF NOT EXISTS muc_tieu (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     duong_dan_anh TEXT
   )''',
   '''
-  CREATE TABLE cai_dat (
+  CREATE TABLE IF NOT EXISTS cai_dat (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     ngon_ngu TEXT NOT NULL DEFAULT 'vi',
     ngay_tao_gd_den TEXT
   )''',
   '''
-  CREATE TABLE tai_san (
+  CREATE TABLE IF NOT EXISTS tai_san (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ten TEXT NOT NULL,
     loai TEXT NOT NULL,
@@ -140,6 +179,38 @@ const _taoBang = [
     gia_moi_don_vi_vnd INTEGER NOT NULL
   )''',
 ];
+
+/// Cột thêm vào bảng đã có sau phiên bản 1 (bảng, cột, kiểu). Thêm cột mới: ghi thêm một dòng ở đây
+/// (đồng thời thêm vào CREATE TABLE ở trên cho CSDL mới) rồi tăng [phienBanCsdl].
+const _cotThemSau = <(String, String, String)>[
+  // Phiên bản 3
+  (bangGiaoDich, 'khoan_id', 'INTEGER'),
+  (bangGiaoDich, 'nguon_key', 'TEXT'),
+  (bangGiaoDich, 'hoan_tat', 'INTEGER NOT NULL DEFAULT 1'),
+  (bangKhoanKeHoach, 'vi_id', 'INTEGER'),
+  (bangSuKien, 'vi_id', 'INTEGER'),
+];
+
+/// Chỉ mục — tạo sau cùng vì có thể dựa vào cột vừa thêm.
+const _taoChiMuc = [
+  'CREATE INDEX IF NOT EXISTS idx_giao_dich_ngay ON giao_dich(ngay)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS idx_giao_dich_nguon_key ON giao_dich(nguon_key)',
+];
+
+/// Đưa cấu trúc CSDL về bản mới nhất. Chạy lại bao nhiêu lần cũng được: bảng, cột, chỉ mục
+/// đã có thì bỏ qua — nên số phiên bản ghi sai (user_version) cũng không làm hỏng việc mở app.
+Future<void> damBaoCauTruc(DatabaseExecutor db) async {
+  for (final sql in _taoBang) {
+    await db.execute(sql);
+  }
+  for (final (bang, cot, kieu) in _cotThemSau) {
+    final daCo = (await db.rawQuery('PRAGMA table_info($bang)')).map((r) => r['name']).toSet();
+    if (!daCo.contains(cot)) await db.execute('ALTER TABLE $bang ADD COLUMN $cot $kieu');
+  }
+  for (final sql in _taoChiMuc) {
+    await db.execute(sql);
+  }
+}
 
 /// Ghi dữ liệu mặc định (danh mục, ví) vào kho mới.
 Future<void> gieoMacDinh(Kho kho) async {
@@ -184,76 +255,34 @@ Future<(int, int)> napKeHoachGiaDinhVaoKho(Kho kho) async {
   return (soKhoan, soNo);
 }
 
-class KhoSqlite implements Kho {
-  final Database _db;
-  KhoSqlite._(this._db);
+const _tatCaBang = [
+  bangVi,
+  bangDanhMuc,
+  bangGiaoDich,
+  bangNo,
+  bangKhoanKeHoach,
+  bangSuKien,
+  bangMucTieu,
+  bangCaiDat,
+  bangTaiSan,
+];
 
-  static Future<KhoSqlite> mo() async {
-    // Android dùng sqflite gốc; Windows/Linux dùng SQLite qua FFI (package:sqlite3 tự kèm thư viện).
-    String thuMuc;
-    if (Platform.isWindows || Platform.isLinux) {
-      sqfliteFfiInit();
-      databaseFactory = databaseFactoryFfi;
-      // Cố định chỗ lưu (mặc định của FFI phụ thuộc thư mục đang đứng khi mở app).
-      final goc = Platform.isWindows ? Platform.environment['APPDATA'] : Platform.environment['HOME'];
-      thuMuc = p.join(goc ?? '.', 'QuanLyTien');
-      Directory(thuMuc).createSync(recursive: true);
-    } else {
-      thuMuc = await getDatabasesPath();
-    }
-    var moiTao = false;
-    var canNapGiaDinh = false;
-    // Phiên bản CSDL:
-    //   1 — bảng ban đầu
-    //   2 — nạp kế hoạch gia đình (idea2.md) một lần
-    //   3 — giao dịch hoàn tất, ví kế hoạch/sự kiện, mục tiêu và thiết lập app
-    //   4 — tài sản tích lũy
-    final db = await openDatabase(
-      p.join(thuMuc, 'money_tracker.db'),
-      version: 4,
-      onCreate: (db, version) async {
-        for (final sql in _taoBang) {
-          await db.execute(sql);
-        }
-        moiTao = true;
-      },
-      onUpgrade: (db, cu, moi) async {
-        if (cu < 2) canNapGiaDinh = true;
-        if (cu < 3) {
-          await db.execute('ALTER TABLE giao_dich ADD COLUMN khoan_id INTEGER');
-          await db.execute('ALTER TABLE giao_dich ADD COLUMN nguon_key TEXT');
-          await db.execute('ALTER TABLE giao_dich ADD COLUMN hoan_tat INTEGER NOT NULL DEFAULT 1');
-          await db.execute('CREATE UNIQUE INDEX idx_giao_dich_nguon_key ON giao_dich(nguon_key)');
-          await db.execute('ALTER TABLE khoan_ke_hoach ADD COLUMN vi_id INTEGER');
-          await db.execute('ALTER TABLE su_kien ADD COLUMN vi_id INTEGER');
-          await db.execute('''CREATE TABLE muc_tieu (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ten TEXT NOT NULL,
-            duong_dan_anh TEXT
-          )''');
-          await db.execute('''CREATE TABLE cai_dat (
-            id INTEGER PRIMARY KEY CHECK (id = 1),
-            ngon_ngu TEXT NOT NULL DEFAULT 'vi',
-            ngay_tao_gd_den TEXT
-          )''');
-        }
-        if (cu < 4) {
-          await db.execute('''CREATE TABLE tai_san (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ten TEXT NOT NULL,
-            loai TEXT NOT NULL,
-            so_luong REAL NOT NULL,
-            don_vi TEXT NOT NULL,
-            gia_moi_don_vi_vnd INTEGER NOT NULL
-          )''');
-        }
-      },
-    );
-    final kho = KhoSqlite._(db);
-    if (moiTao) await gieoMacDinh(kho);
-    if (moiTao || canNapGiaDinh) await napKeHoachGiaDinhVaoKho(kho);
-    return kho;
-  }
+/// Đọc/ghi qua một kết nối hoặc một giao tác SQLite.
+class _KhoLenh implements Kho {
+  final DatabaseExecutor _db;
+  _KhoLenh(this._db);
+
+  @override
+  String? get thuMucDuLieu => null;
+
+  @override
+  Future<List<String>> dsBanSaoLuu() async => const [];
+
+  @override
+  Future<int> xoaBanSaoLuu() async => 0;
+
+  @override
+  Future<String?> datLai() => throw UnsupportedError('Không đặt lại được trong giao tác');
 
   @override
   Future<List<Map<String, Object?>>> docBang(String bang) => _db.query(bang, orderBy: 'id');
@@ -275,6 +304,146 @@ class KhoSqlite implements Kho {
   Future<void> xoaTheo(String bang, String cot, int giaTri) async {
     await _db.delete(bang, where: '$cot = ?', whereArgs: [giaTri]);
   }
+}
+
+class KhoSqlite extends _KhoLenh {
+  final Database _csdl;
+  final String _thuMuc;
+  KhoSqlite._(Database super.db, this._thuMuc) : _csdl = db;
+
+  static var _daChonNenTang = false;
+
+  static void _chonNenTang() {
+    if (_daChonNenTang) return;
+    _daChonNenTang = true;
+    // Android dùng sqflite gốc; Windows/Linux dùng SQLite qua FFI (package:sqlite3 tự kèm thư viện).
+    if (Platform.isWindows || Platform.isLinux) {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    }
+  }
+
+  /// Thư mục lưu dữ liệu: Windows %APPDATA%\QuanLyTien, Linux ~/QuanLyTien, Android thư mục databases.
+  /// Cố định chỗ lưu (mặc định của FFI phụ thuộc thư mục đang đứng khi mở app).
+  static Future<String> thuMucMacDinh() async {
+    if (Platform.isWindows || Platform.isLinux) {
+      final goc = Platform.isWindows ? Platform.environment['APPDATA'] : Platform.environment['HOME'];
+      return p.join(goc ?? '.', 'QuanLyTien');
+    }
+    _chonNenTang();
+    return getDatabasesPath();
+  }
+
+  /// Mở (hoặc tạo) CSDL trong [thuMuc] (mặc định [thuMucMacDinh]) và nâng cấp lên [phienBanCsdl].
+  ///
+  /// - CSDL cũ hơn: chép file thành money_tracker.v{cũ}.bak rồi mới nâng cấp; cả bước nâng cấp
+  ///   chạy trong một giao tác, lỗi giữa chừng thì CSDL giữ nguyên như trước.
+  /// - CSDL mới hơn app: ném [CsdlMoiHonApp], không đụng vào file.
+  static Future<KhoSqlite> mo({String? thuMuc}) async {
+    _chonNenTang();
+    final dir = thuMuc ?? await thuMucMacDinh();
+    Directory(dir).createSync(recursive: true);
+    final duongDan = p.join(dir, tenTapTinCsdl);
+
+    var db = await openDatabase(duongDan);
+    try {
+      final cu = Sqflite.firstIntValue(await db.rawQuery('PRAGMA user_version')) ?? 0;
+      if (cu > phienBanCsdl) throw CsdlMoiHonApp(cu);
+      if (cu < phienBanCsdl) {
+        final moiTao = !await _coBang(db, bangVi);
+        if (!moiTao) {
+          // Đóng lại để chép nguyên file (không còn kết nối nào ghi dở).
+          await db.close();
+          await _chepSaoLuu(duongDan, 'v$cu');
+          db = await openDatabase(duongDan);
+        }
+        // Kế hoạch gia đình chỉ nạp một lần: CSDL mới, hoặc bản 1 chưa có khoản kế hoạch nào.
+        final napGiaDinh = moiTao || (cu < 2 && await _rong(db, bangKhoanKeHoach));
+        await db.transaction((txn) async {
+          await damBaoCauTruc(txn);
+          final k = _KhoLenh(txn);
+          if (moiTao) await gieoMacDinh(k);
+          if (napGiaDinh) await napKeHoachGiaDinhVaoKho(k);
+          await txn.execute('PRAGMA user_version = $phienBanCsdl');
+        });
+      }
+      return KhoSqlite._(db, dir);
+    } catch (_) {
+      try {
+        await db.close();
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  static Future<bool> _coBang(DatabaseExecutor db, String bang) async =>
+      (await db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [bang])).isNotEmpty;
+
+  static Future<bool> _rong(DatabaseExecutor db, String bang) async =>
+      (await db.rawQuery('SELECT 1 FROM $bang LIMIT 1')).isEmpty;
+
+  /// Tên file sao lưu chưa có: `money_tracker.<nhan>.bak`, trùng thì thêm giờ.
+  static String _tenSaoLuu(String thuMuc, String nhan, {bool luonCoGio = false}) {
+    final don = p.join(thuMuc, 'money_tracker.$nhan.bak');
+    if (!luonCoGio && !File(don).existsSync()) return don;
+    return p.join(thuMuc, 'money_tracker.$nhan.${_dauThoiGian(DateTime.now())}.bak');
+  }
+
+  static Future<String> _chepSaoLuu(String duongDan, String nhan) async {
+    final dich = _tenSaoLuu(p.dirname(duongDan), nhan);
+    await File(duongDan).copy(dich);
+    return dich;
+  }
+
+  @override
+  String get thuMucDuLieu => _thuMuc;
+
+  @override
+  Future<List<String>> dsBanSaoLuu() async {
+    final dir = Directory(_thuMuc);
+    if (!dir.existsSync()) return const [];
+    final ds = dir.listSync().whereType<File>().where((f) => laBanSaoLuu(f.path)).toList()
+      ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+    return [for (final f in ds) f.path];
+  }
+
+  @override
+  Future<int> xoaBanSaoLuu() async {
+    var dem = 0;
+    for (final f in await dsBanSaoLuu()) {
+      await File(f).delete();
+      dem++;
+    }
+    return dem;
+  }
+
+  @override
+  Future<String?> datLai() async {
+    final bak = _tenSaoLuu(_thuMuc, 'truoc_dat_lai', luonCoGio: true);
+    try {
+      // Sao lưu khi CSDL đang mở (SQLite 3.27+).
+      await _csdl.execute("VACUUM INTO '${bak.replaceAll("'", "''")}'");
+    } catch (_) {
+      // SQLite cũ (Android đời cũ): đẩy hết nhật ký vào file chính rồi chép.
+      try {
+        await _csdl.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+      } catch (_) {}
+      await File(p.join(_thuMuc, tenTapTinCsdl)).copy(bak);
+    }
+    await _csdl.transaction((txn) async {
+      for (final b in _tatCaBang) {
+        await txn.delete(b);
+      }
+      if (await _coBang(txn, 'sqlite_sequence')) await txn.delete('sqlite_sequence');
+      final k = _KhoLenh(txn);
+      await gieoMacDinh(k);
+      await napKeHoachGiaDinhVaoKho(k);
+    });
+    return bak;
+  }
+
+  /// Đóng CSDL (dùng trong test).
+  Future<void> dong() => _csdl.close();
 }
 
 /// Kho trong bộ nhớ — dùng cho test giao diện (sqflite không chạy trong `flutter test`).
@@ -310,5 +479,23 @@ class KhoBoNho implements Kho {
   @override
   Future<void> xoaTheo(String bang, String cot, int giaTri) async {
     _bang[bang]?.removeWhere((d) => d[cot] == giaTri);
+  }
+
+  @override
+  String? get thuMucDuLieu => null;
+
+  @override
+  Future<List<String>> dsBanSaoLuu() async => const [];
+
+  @override
+  Future<int> xoaBanSaoLuu() async => 0;
+
+  @override
+  Future<String?> datLai() async {
+    _bang.clear();
+    _idTiep.clear();
+    await gieoMacDinh(this);
+    await napKeHoachGiaDinhVaoKho(this);
+    return null;
   }
 }

@@ -75,6 +75,7 @@ String tenLoaiTaiSan(BuildContext context, LoaiTaiSan l) {
     LoaiTaiSan.usd => t.assetTypeUsd,
     LoaiTaiSan.datDai => t.assetTypeLand,
     LoaiTaiSan.chungKhoan => t.assetTypeStock,
+    LoaiTaiSan.tienMat => t.assetTypeCash,
   };
 }
 

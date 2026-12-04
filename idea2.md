@@ -196,3 +196,31 @@ Thay bằng mục tiêu. Ví dụ
 
 - Thêm vào tổng quan các loại ví như: Tiền mặt, Tài khoản ngân hàng, Thẻ tín dụng,... giống version đầu tiên
 - Có thể thêm ví mới
+
+## 16 Nâng cấp
+> **Đã làm (04/12/2026):** nâng cấp chạy lại được (`damBaoCauTruc` trong `app/lib/data/kho.dart`: `CREATE TABLE IF NOT EXISTS`, kiểm tra cột bằng `PRAGMA table_info`, cả bước nâng cấp trong một giao tác); trước khi nâng cấp tự chép `money_tracker.v{cũ}.bak`; không mở được CSDL thì hiện màn hình lỗi song ngữ (nút *Mở thư mục dữ liệu*, *Thử lại*, hướng dẫn khôi phục từ `.bak`); CSDL mới hơn app báo "hãy cập nhật app". Test: `app/test/data/nang_cap_csdl_test.dart` (bản 1→4, user_version ghi sai, CSDL mới hơn, đặt lại). Cài đặt → **Dữ liệu**: *Xoá các bản sao lưu cũ* (xoá các file `.bak`) và *Đặt lại dữ liệu hiện tại* (sao lưu ra `.bak` rồi quay về như mới cài); cả hai hỏi "Bạn có chắc chắn không?".
+
+- Làm nâng cấp chạy lại được. Trước mỗi bước, kiểm tra cột hoặc bảng đã có chưa (PRAGMA table_info, CREATE TABLE IF NOT EXISTS). Khi đó user_version sai cũng không gây lỗi. Đây là mục đáng làm nhất, và cũng tự sửa luôn trường hợp của bạn.
+- Sao lưu tự động trước khi nâng cấp. Nếu user_version nhỏ hơn bản app thì chép money_tracker.db thành money_tracker.v{cũ}.bak trước khi chạy onUpgrade.
+- Hiện màn hình lỗi thay vì im lặng. Bọc việc mở DB trong try/catch. Nếu lỗi thì vẫn gọi runApp với một màn hình báo rõ lỗi gì, nút "Mở thư mục dữ liệu" và hướng dẫn khôi phục từ file .bak.
+- Xử lý DB mới hơn app. Báo "Dữ liệu được tạo bởi bản app mới hơn, hãy cập nhật app" thay vì treo.
+- Một bài test cho nâng cấp. Test dựng DB ở từng phiên bản 1 đến 4 rồi nâng lên bản mới nhất. Mỗi lần thêm phiên bản sẽ biết ngay nếu làm hỏng đường nâng cấp.
+- Trong cài đặt, có nút delete database cũ, và reset database hiện tại. Có hiện ra dialog xác nhận việc đang làm là delete hay reset, bạn có chắc chắn không ?
+
+## 17 Thống kê
+> **Đã làm (04/12/2026):** Tổng quan có **Chi tiêu mỗi ngày** (bảng hôm nay: tổng chi, ăn uống, mua sắm, ngoại lệ so với TB/ngày của tuần và tháng, mặt vui/buồn; *7 ngày gần đây*), **Mức nên tiêu mỗi ngày** = (thu − chi tháng này − dự chi chưa chi) ÷ số ngày còn lại (gồm hôm nay), và **So sánh các tuần / tháng** (8 tuần / 12 tháng: biểu đồ cột thu – chi, biểu đồ đường chi theo nhóm, danh sách % so kỳ trước). Ăn uống / mua sắm lấy theo danh mục có biểu tượng `an_uong` / `mua_sam`; ngoại lệ = chi gắn cờ ngoài kế hoạch hoặc thuộc danh mục không có dự kiến trong tháng. Code: `app/lib/core/chi_tieu_ngay.dart`, `app/lib/features/tong_quan/chi_tieu_ngay_widget.dart`, `so_sanh_ky_widget.dart`.
+- Trong tổng quan thống kê và so sánh tiền chi mỗi ngày, nhất là khoản ăn uống, mua sắm và ngoại lệ. So sánh với mức trung bình của tuần, của tháng.
+- Hiện biểu tượng mặt buồn khi ngày nào chi tiêu hơn mức trung bình của tuần, hay của tháng.
+- Hiện biểu tượng mặt vui khi ngày nào chi tiêu dưới mức trung bình của tuần, hay tháng.
+- Lấy lượng tiền còn lại trừ đi các dự chi của tháng, sau đó đem kết quả chia cho số ngày còn lại của tháng để có số tiền trung bình phải tiêu.
+- So sánh các tuần với nhau
+- So sánh các tháng với nhau
+- Vẽ các biểu đồ line/column thống kê cho tôi
+
+## 18 thêm
+> **Đã làm (04/12/2026):** phần *So sánh các tuần / tháng* có thanh trượt đổi số kỳ trên biểu đồ (4–26 tuần, 3–24 tháng). Tổng quan có biểu đồ **Chi tiêu các ngày** (cột chồng ăn uống / mua sắm / chi khác + đường trung bình), chọn ngày *Từ* – *Đến* hoặc nhanh *Tháng này* / *Tháng trước* (tối đa 93 ngày). Tài sản tích lũy có thêm loại **Tiền mặt** (chỉ nhập số tiền). Code: `app/lib/features/tong_quan/chi_cac_ngay_widget.dart`, `BieuDoCotChong` trong `app/lib/widgets/bieu_do.dart`.
+- Thêm thanh trược để có thể thay đổi thời gian kéo biểu đồ
+- Thêm biểu đồ so sánh chi tiêu các ngày trong tháng, Có khung thời gian bắt đầu - kết thúc để user có thể thay đổi biểu đồ.
+- Trong mục tài sản tích lũy thêm loại "Tiền Mặt" vào
+- Ở biểu đồ So sánh các tuần /Tháng thay thanh trược bằng hai ô nhập thời gian bắt đầu và thời gian kết thúc
+  > **Đã làm (04/12/2026):** thanh trượt được thay bằng hai ô *Từ* / *Đến* (tối đa 52 tuần / 36 tháng) và nút nhanh *8 tuần* / *12 tháng* gần nhất; kỳ bị khoảng cắt ngang ghi "(một phần)" và chỉ tính phần trong khoảng.

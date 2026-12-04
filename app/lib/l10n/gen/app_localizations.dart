@@ -1364,6 +1364,18 @@ abstract class AppLocalizations {
   /// **'Chứng khoán'**
   String get assetTypeStock;
 
+  /// No description provided for @assetTypeCash.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get assetTypeCash;
+
+  /// No description provided for @cashAmountLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get cashAmountLabel;
+
   /// No description provided for @assetFormTitleAdd.
   ///
   /// In vi, this message translates to:
@@ -2131,6 +2143,372 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem tất cả'**
   String get viewAllButton;
+
+  /// No description provided for @settingsDataHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu'**
+  String get settingsDataHeader;
+
+  /// No description provided for @settingsDataFolderTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư mục dữ liệu'**
+  String get settingsDataFolderTitle;
+
+  /// No description provided for @settingsDeleteBackupsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá các bản sao lưu cũ'**
+  String get settingsDeleteBackupsTitle;
+
+  /// No description provided for @settingsBackupCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bản sao lưu (.bak)'**
+  String settingsBackupCount(String count);
+
+  /// No description provided for @settingsResetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại dữ liệu hiện tại'**
+  String get settingsResetTitle;
+
+  /// No description provided for @settingsResetSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hết, quay về như mới cài (tự sao lưu trước)'**
+  String get settingsResetSubtitle;
+
+  /// No description provided for @deleteBackupsConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'XOÁ bản sao lưu cũ?'**
+  String get deleteBackupsConfirmTitle;
+
+  /// No description provided for @deleteBackupsConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang XOÁ {count} bản sao lưu cũ (.bak). Dữ liệu đang dùng không bị ảnh hưởng, nhưng sau đó không khôi phục được từ các bản này nữa.\n\nBạn có chắc chắn không?'**
+  String deleteBackupsConfirmBody(String count);
+
+  /// No description provided for @deleteBackupsConfirmButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản sao lưu'**
+  String get deleteBackupsConfirmButton;
+
+  /// No description provided for @deleteBackupsDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá {count} bản sao lưu'**
+  String deleteBackupsDone(String count);
+
+  /// No description provided for @noBackups.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bản sao lưu nào'**
+  String get noBackups;
+
+  /// No description provided for @resetConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐẶT LẠI dữ liệu hiện tại?'**
+  String get resetConfirmTitle;
+
+  /// No description provided for @resetConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang ĐẶT LẠI dữ liệu: toàn bộ ví, giao dịch, nợ, kế hoạch, sự kiện, mục tiêu và tài sản sẽ bị xoá, app quay về như mới cài. Trước đó app tự sao lưu ra một file .bak.\n\nBạn có chắc chắn không?'**
+  String get resetConfirmBody;
+
+  /// No description provided for @resetConfirmButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại'**
+  String get resetConfirmButton;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt lại dữ liệu. Bản sao lưu: {file}'**
+  String resetDone(String file);
+
+  /// No description provided for @resetDoneNoBackup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt lại dữ liệu'**
+  String get resetDoneNoBackup;
+
+  /// No description provided for @dailySpendingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiêu mỗi ngày'**
+  String get dailySpendingTitle;
+
+  /// No description provided for @dailyColToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get dailyColToday;
+
+  /// No description provided for @dailyColWeekAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'TB/ngày tuần'**
+  String get dailyColWeekAvg;
+
+  /// No description provided for @dailyColMonthAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'TB/ngày tháng'**
+  String get dailyColMonthAvg;
+
+  /// No description provided for @dailyRowTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi'**
+  String get dailyRowTotal;
+
+  /// No description provided for @dailyRowFood.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn uống'**
+  String get dailyRowFood;
+
+  /// No description provided for @dailyRowShopping.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mua sắm'**
+  String get dailyRowShopping;
+
+  /// No description provided for @dailyRowUnplanned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoại lệ'**
+  String get dailyRowUnplanned;
+
+  /// No description provided for @dailyRecentDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày gần đây'**
+  String get dailyRecentDays;
+
+  /// No description provided for @dailyDayDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn uống {food} · Mua sắm {shopping} · Ngoại lệ {unplanned}'**
+  String dailyDayDetail(String food, String shopping, String unplanned);
+
+  /// No description provided for @dailyAboveAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cao hơn trung bình {period} ({amount}/ngày)'**
+  String dailyAboveAvg(String period, String amount);
+
+  /// No description provided for @dailyBelowAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thấp hơn trung bình {period} ({amount}/ngày)'**
+  String dailyBelowAvg(String period, String amount);
+
+  /// No description provided for @dailyEqualAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng trung bình {period} ({amount}/ngày)'**
+  String dailyEqualAvg(String period, String amount);
+
+  /// No description provided for @dailyPeriodWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'tuần'**
+  String get dailyPeriodWeek;
+
+  /// No description provided for @dailyPeriodMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'tháng'**
+  String get dailyPeriodMonth;
+
+  /// No description provided for @dailyWeekShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần'**
+  String get dailyWeekShort;
+
+  /// No description provided for @dailyMonthShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng'**
+  String get dailyMonthShort;
+
+  /// No description provided for @dailyNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoại lệ: chi gắn cờ ngoài kế hoạch hoặc thuộc danh mục không có dự kiến trong tháng. Trung bình = tổng chi các ngày đã qua của tuần/tháng (gồm hôm nay) ÷ số ngày đó.'**
+  String get dailyNote;
+
+  /// No description provided for @allowanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức nên tiêu mỗi ngày'**
+  String get allowanceTitle;
+
+  /// No description provided for @allowanceLeftThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn lại tháng này (thu − chi)'**
+  String get allowanceLeftThisMonth;
+
+  /// No description provided for @allowancePlannedUnspent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dự chi tháng này chưa chi'**
+  String get allowancePlannedUnspent;
+
+  /// No description provided for @allowanceFreeToSpend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn được tiêu'**
+  String get allowanceFreeToSpend;
+
+  /// No description provided for @allowancePerDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {amount} mỗi ngày cho {days} ngày còn lại (gồm hôm nay)'**
+  String allowancePerDay(String amount, String days);
+
+  /// No description provided for @allowanceOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu {amount} so với dự chi còn lại của tháng — nên hạn chế chi thêm.'**
+  String allowanceOver(String amount);
+
+  /// No description provided for @compareTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'So sánh các tuần / tháng'**
+  String get compareTitle;
+
+  /// No description provided for @compareColumnTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu – chi từng kỳ'**
+  String get compareColumnTitle;
+
+  /// No description provided for @compareLineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi theo nhóm từng kỳ'**
+  String get compareLineTitle;
+
+  /// No description provided for @compareAvgPerDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'TB {amount}/ngày'**
+  String compareAvgPerDay(String amount);
+
+  /// No description provided for @compareSoFar.
+  ///
+  /// In vi, this message translates to:
+  /// **'đến nay'**
+  String get compareSoFar;
+
+  /// No description provided for @compareNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ hiện tại chỉ tính đến hôm nay, kỳ bị khoảng chọn cắt ngang chỉ tính phần trong khoảng; so % theo chi trung bình mỗi ngày nên so được kỳ chưa hết với kỳ đã trọn.'**
+  String get compareNote;
+
+  /// No description provided for @compareNWeeks.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} tuần'**
+  String compareNWeeks(String n);
+
+  /// No description provided for @compareNMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} tháng'**
+  String compareNMonths(String n);
+
+  /// No description provided for @comparePartial.
+  ///
+  /// In vi, this message translates to:
+  /// **'một phần'**
+  String get comparePartial;
+
+  /// No description provided for @compareRangeLimitedWeeks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {n} tuần — đã dời ngày bắt đầu.'**
+  String compareRangeLimitedWeeks(String n);
+
+  /// No description provided for @compareRangeLimitedMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {n} tháng — đã dời ngày bắt đầu.'**
+  String compareRangeLimitedMonths(String n);
+
+  /// No description provided for @dayChartTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiêu các ngày'**
+  String get dayChartTitle;
+
+  /// No description provided for @dayChartFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get dayChartFrom;
+
+  /// No description provided for @dayChartTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get dayChartTo;
+
+  /// No description provided for @dayChartThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này'**
+  String get dayChartThisMonth;
+
+  /// No description provided for @dayChartLastMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get dayChartLastMonth;
+
+  /// No description provided for @dayChartOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi khác'**
+  String get dayChartOther;
+
+  /// No description provided for @dayChartAvgLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {amount}/ngày'**
+  String dayChartAvgLine(String amount);
+
+  /// No description provided for @dayChartSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng {total} · {days} ngày · cao nhất {max} ({date})'**
+  String dayChartSummary(String total, String days, String max, String date);
+
+  /// No description provided for @dayChartRangeLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {days} ngày — đã dời ngày bắt đầu.'**
+  String dayChartRangeLimited(String days);
+
+  /// No description provided for @dayChartNoData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chi nào trong khoảng này'**
+  String get dayChartNoData;
 }
 
 class _AppLocalizationsDelegate

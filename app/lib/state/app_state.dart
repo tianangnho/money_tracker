@@ -264,6 +264,20 @@ class AppState extends ChangeNotifier {
     return kq;
   }
 
+  // ------------------------------------------------------------ dữ liệu, sao lưu
+
+  Future<List<String>> dsBanSaoLuu() => kho.dsBanSaoLuu();
+
+  Future<int> xoaBanSaoLuu() => kho.xoaBanSaoLuu();
+
+  /// Sao lưu rồi xoá toàn bộ dữ liệu, quay về như mới cài (giữ ngôn ngữ đang chọn).
+  /// Trả về đường dẫn bản sao lưu.
+  Future<String?> datLaiDuLieu() async {
+    final bak = await kho.datLai();
+    await khoiDong();
+    return bak;
+  }
+
   /// Thêm bộ lễ Tết mẫu (bỏ qua cái đã có cùng tên).
   Future<int> themSuKienMau() async {
     final daCo = suKiens.map((s) => s.ten).toSet();

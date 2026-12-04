@@ -46,7 +46,9 @@ class TaiSanScreen extends StatelessWidget {
                           leading: CircleAvatar(child: Icon(_bieuTuong(loai))),
                           title: Text(ts.ten),
                           subtitle: Text(
-                            '${_soLuong(ts.soLuong)} ${ts.donVi} × ${tien(ts.giaMoiDonViVnd)}/${ts.donVi}',
+                            loai == LoaiTaiSan.tienMat
+                                ? tenLoaiTaiSan(context, loai)
+                                : '${_soLuong(ts.soLuong)} ${ts.donVi} × ${tien(ts.giaMoiDonViVnd)}/${ts.donVi}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -67,6 +69,7 @@ class TaiSanScreen extends StatelessWidget {
     LoaiTaiSan.usd => Icons.currency_exchange,
     LoaiTaiSan.datDai => Icons.landscape_outlined,
     LoaiTaiSan.chungKhoan => Icons.show_chart,
+    LoaiTaiSan.tienMat => Icons.payments_outlined,
   };
 }
 
@@ -103,9 +106,12 @@ class _TaiSanFormState extends State<TaiSanForm> {
 
   double? _docSoLuong() => double.tryParse(_soLuong.text.trim().replaceAll(',', '.'));
 
+  bool get _laTienMat => _loai == LoaiTaiSan.tienMat;
+
   Future<void> _luu() async {
     final t = AppLocalizations.of(context);
-    final soLuong = _docSoLuong();
+    // Tiền mặt chỉ nhập số tiền: lưu thành 1 × số tiền.
+    final soLuong = _laTienMat ? 1.0 : _docSoLuong();
     if (_ten.text.trim().isEmpty || soLuong == null || soLuong <= 0 || _giaMoiDonVi == null || _giaMoiDonVi! <= 0) {
       thongBao(context, t.errAssetFields);
       return;
@@ -116,7 +122,7 @@ class _TaiSanFormState extends State<TaiSanForm> {
         ten: _ten.text.trim(),
         loai: _loai,
         soLuong: soLuong,
-        donVi: _donVi.text.trim().isEmpty ? _loai.donViMacDinh : _donVi.text.trim(),
+        donVi: _laTienMat || _donVi.text.trim().isEmpty ? _loai.donViMacDinh : _donVi.text.trim(),
         giaMoiDonViVnd: _giaMoiDonVi!,
       ),
     );
@@ -127,7 +133,7 @@ class _TaiSanFormState extends State<TaiSanForm> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final donViCu = _loai.donViMacDinh;
-    final giaTri = (_docSoLuong() ?? 0) * (_giaMoiDonVi ?? 0);
+    final giaTri = (_laTienMat ? 1 : (_docSoLuong() ?? 0)) * (_giaMoiDonVi ?? 0);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.sua == null ? t.assetFormTitleAdd : t.assetFormTitleEdit),
@@ -168,34 +174,44 @@ class _TaiSanFormState extends State<TaiSanForm> {
               border: const OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _soLuong,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: t.quantityLabel, border: const OutlineInputBorder()),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _donVi,
-            decoration: InputDecoration(labelText: t.unitLabel, hintText: donViCu, border: const OutlineInputBorder()),
-          ),
+          if (!_laTienMat) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _soLuong,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: t.quantityLabel, border: const OutlineInputBorder()),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _donVi,
+              decoration: InputDecoration(
+                labelText: t.unitLabel,
+                hintText: donViCu,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           ONhapTien(
-            nhan: _loai == LoaiTaiSan.usd ? t.exchangeRateLabel : t.pricePerUnitLabel,
+            nhan: _laTienMat
+                ? t.cashAmountLabel
+                : (_loai == LoaiTaiSan.usd ? t.exchangeRateLabel : t.pricePerUnitLabel),
             giaTri: _giaMoiDonVi,
             onChanged: (v) => setState(() => _giaMoiDonVi = v),
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              title: Text(t.convertedValueTitle),
-              subtitle: Text(
-                '${TaiSanScreen._soLuong(_docSoLuong() ?? 0)} ${_donVi.text.isEmpty ? donViCu : _donVi.text} × ${tien(_giaMoiDonVi ?? 0)}',
+          if (!_laTienMat) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                title: Text(t.convertedValueTitle),
+                subtitle: Text(
+                  '${TaiSanScreen._soLuong(_docSoLuong() ?? 0)} ${_donVi.text.isEmpty ? donViCu : _donVi.text} × ${tien(_giaMoiDonVi ?? 0)}',
+                ),
+                trailing: TextTien(giaTri.round(), style: Theme.of(context).textTheme.titleMedium),
               ),
-              trailing: TextTien(giaTri.round(), style: Theme.of(context).textTheme.titleMedium),
             ),
-          ),
+          ],
           const SizedBox(height: 16),
           FilledButton.icon(onPressed: _luu, icon: const Icon(Icons.check), label: Text(t.commonSave)),
         ],

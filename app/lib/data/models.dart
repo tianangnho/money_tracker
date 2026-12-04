@@ -508,7 +508,8 @@ class MucTieu {
 
 // ---------------------------------------------------------------- Tài sản tích lũy
 
-enum LoaiTaiSan { vang, usd, datDai, chungKhoan }
+/// Tiền mặt: lưu số lượng 1 × số tiền (đơn vị ₫), giá trị đúng bằng số tiền.
+enum LoaiTaiSan { vang, usd, datDai, chungKhoan, tienMat }
 
 extension LoaiTaiSanTen on LoaiTaiSan {
   String get donViMacDinh => switch (this) {
@@ -516,6 +517,7 @@ extension LoaiTaiSanTen on LoaiTaiSan {
     LoaiTaiSan.usd => 'USD',
     LoaiTaiSan.datDai => 'm²',
     LoaiTaiSan.chungKhoan => 'cổ phiếu',
+    LoaiTaiSan.tienMat => '₫',
   };
 }
 

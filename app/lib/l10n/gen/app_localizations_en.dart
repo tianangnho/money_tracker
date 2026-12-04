@@ -719,6 +719,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetTypeStock => 'Stocks';
 
   @override
+  String get assetTypeCash => 'Cash';
+
+  @override
+  String get cashAmountLabel => 'Amount';
+
+  @override
   String get assetFormTitleAdd => 'Add asset';
 
   @override
@@ -1153,4 +1159,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAllButton => 'View all';
+
+  @override
+  String get settingsDataHeader => 'Data';
+
+  @override
+  String get settingsDataFolderTitle => 'Data folder';
+
+  @override
+  String get settingsDeleteBackupsTitle => 'Delete old backups';
+
+  @override
+  String settingsBackupCount(String count) {
+    return '$count backup file(s) (.bak)';
+  }
+
+  @override
+  String get settingsResetTitle => 'Reset current data';
+
+  @override
+  String get settingsResetSubtitle =>
+      'Erase everything and start fresh (backed up first)';
+
+  @override
+  String get deleteBackupsConfirmTitle => 'DELETE old backups?';
+
+  @override
+  String deleteBackupsConfirmBody(String count) {
+    return 'You are about to DELETE $count old backup file(s) (.bak). Your current data is not affected, but you will no longer be able to restore from these backups.\n\nAre you sure?';
+  }
+
+  @override
+  String get deleteBackupsConfirmButton => 'Delete backups';
+
+  @override
+  String deleteBackupsDone(String count) {
+    return 'Deleted $count backup file(s)';
+  }
+
+  @override
+  String get noBackups => 'No backup files';
+
+  @override
+  String get resetConfirmTitle => 'RESET current data?';
+
+  @override
+  String get resetConfirmBody =>
+      'You are about to RESET your data: all wallets, transactions, debts, plans, events, goals and assets will be erased and the app returns to a fresh install. A .bak backup is made first.\n\nAre you sure?';
+
+  @override
+  String get resetConfirmButton => 'Reset';
+
+  @override
+  String resetDone(String file) {
+    return 'Data reset. Backup: $file';
+  }
+
+  @override
+  String get resetDoneNoBackup => 'Data reset';
+
+  @override
+  String get dailySpendingTitle => 'Daily spending';
+
+  @override
+  String get dailyColToday => 'Today';
+
+  @override
+  String get dailyColWeekAvg => 'Avg/day (week)';
+
+  @override
+  String get dailyColMonthAvg => 'Avg/day (month)';
+
+  @override
+  String get dailyRowTotal => 'Total spent';
+
+  @override
+  String get dailyRowFood => 'Food & drink';
+
+  @override
+  String get dailyRowShopping => 'Shopping';
+
+  @override
+  String get dailyRowUnplanned => 'Unplanned';
+
+  @override
+  String get dailyRecentDays => 'Last 7 days';
+
+  @override
+  String dailyDayDetail(String food, String shopping, String unplanned) {
+    return 'Food $food · Shopping $shopping · Unplanned $unplanned';
+  }
+
+  @override
+  String dailyAboveAvg(String period, String amount) {
+    return 'Above the $period average ($amount/day)';
+  }
+
+  @override
+  String dailyBelowAvg(String period, String amount) {
+    return 'Below the $period average ($amount/day)';
+  }
+
+  @override
+  String dailyEqualAvg(String period, String amount) {
+    return 'Equal to the $period average ($amount/day)';
+  }
+
+  @override
+  String get dailyPeriodWeek => 'week';
+
+  @override
+  String get dailyPeriodMonth => 'month';
+
+  @override
+  String get dailyWeekShort => 'Wk';
+
+  @override
+  String get dailyMonthShort => 'Mo';
+
+  @override
+  String get dailyNote =>
+      'Unplanned: spending flagged as unplanned, or in a category with no planned amount this month. Average = total spent on the days so far this week/month (incl. today) ÷ that number of days.';
+
+  @override
+  String get allowanceTitle => 'Daily spending allowance';
+
+  @override
+  String get allowanceLeftThisMonth => 'Left this month (income − expense)';
+
+  @override
+  String get allowancePlannedUnspent => 'Planned this month, not yet spent';
+
+  @override
+  String get allowanceFreeToSpend => 'Free to spend';
+
+  @override
+  String allowancePerDay(String amount, String days) {
+    return '≈ $amount per day for the $days days left (incl. today)';
+  }
+
+  @override
+  String allowanceOver(String amount) {
+    return 'Short by $amount against this month\'s remaining planned spending — avoid extra spending.';
+  }
+
+  @override
+  String get compareTitle => 'Compare weeks / months';
+
+  @override
+  String get compareColumnTitle => 'Income – expense per period';
+
+  @override
+  String get compareLineTitle => 'Spending by group per period';
+
+  @override
+  String compareAvgPerDay(String amount) {
+    return 'avg $amount/day';
+  }
+
+  @override
+  String get compareSoFar => 'so far';
+
+  @override
+  String get compareNote =>
+      'The current period counts only up to today and a period cut by the chosen range counts only the part inside it; the % change uses average spending per day, so an unfinished period compares fairly with full ones.';
+
+  @override
+  String compareNWeeks(String n) {
+    return '$n weeks';
+  }
+
+  @override
+  String compareNMonths(String n) {
+    return '$n months';
+  }
+
+  @override
+  String get comparePartial => 'partial';
+
+  @override
+  String compareRangeLimitedWeeks(String n) {
+    return 'At most $n weeks — the start date was moved.';
+  }
+
+  @override
+  String compareRangeLimitedMonths(String n) {
+    return 'At most $n months — the start date was moved.';
+  }
+
+  @override
+  String get dayChartTitle => 'Spending by day';
+
+  @override
+  String get dayChartFrom => 'From';
+
+  @override
+  String get dayChartTo => 'To';
+
+  @override
+  String get dayChartThisMonth => 'This month';
+
+  @override
+  String get dayChartLastMonth => 'Last month';
+
+  @override
+  String get dayChartOther => 'Other';
+
+  @override
+  String dayChartAvgLine(String amount) {
+    return 'Average $amount/day';
+  }
+
+  @override
+  String dayChartSummary(String total, String days, String max, String date) {
+    return 'Total $total · $days days · highest $max ($date)';
+  }
+
+  @override
+  String dayChartRangeLimited(String days) {
+    return 'At most $days days — the start date was moved.';
+  }
+
+  @override
+  String get dayChartNoData => 'No spending in this range';
 }

@@ -1,6 +1,9 @@
-// Cài đặt: ví, danh mục, nạp kế hoạch gia đình, ngôn ngữ, trợ giúp, giới thiệu.
+// Cài đặt: ví, danh mục, nạp kế hoạch gia đình, ngôn ngữ, dữ liệu (sao lưu, đặt lại), trợ giúp, giới thiệu.
+
+import 'dart:io' show Platform, Process;
 
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
 import '../../data/models.dart';
@@ -55,6 +58,8 @@ class CaiDatScreen extends StatelessWidget {
             ),
           ),
           const Divider(),
+          const _MucDuLieu(),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.help_outline),
             title: Text(t.settingsHelpTitle),
@@ -95,6 +100,109 @@ class CaiDatScreen extends StatelessWidget {
       context,
       soKhoan + soNo == 0 ? t.familyPlanNothingAdded : t.familyPlanAddedResult(soKhoan.toString(), soNo.toString()),
     );
+  }
+}
+
+/// Thư mục dữ liệu, xoá bản sao lưu cũ, đặt lại dữ liệu hiện tại.
+class _MucDuLieu extends StatefulWidget {
+  const _MucDuLieu();
+
+  @override
+  State<_MucDuLieu> createState() => _MucDuLieuState();
+}
+
+class _MucDuLieuState extends State<_MucDuLieu> {
+  late Future<List<String>> _banSaoLuu;
+
+  @override
+  void initState() {
+    super.initState();
+    _banSaoLuu = context.read<AppState>().dsBanSaoLuu();
+  }
+
+  void _taiLai() {
+    final moi = context.read<AppState>().dsBanSaoLuu();
+    setState(() {
+      _banSaoLuu = moi;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.read<AppState>();
+    final thuMuc = s.kho.thuMucDuLieu;
+    final mauLoi = Theme.of(context).colorScheme.error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TieuDeMuc(t.settingsDataHeader),
+        if (thuMuc != null)
+          ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: Text(t.settingsDataFolderTitle),
+            subtitle: SelectableText(thuMuc),
+            trailing: Platform.isWindows
+                ? IconButton(
+                    icon: const Icon(Icons.open_in_new),
+                    tooltip: t.settingsDataFolderTitle,
+                    onPressed: () => Process.run('explorer.exe', [thuMuc]),
+                  )
+                : null,
+          ),
+        FutureBuilder<List<String>>(
+          future: _banSaoLuu,
+          builder: (context, snap) {
+            final ds = snap.data ?? const <String>[];
+            return ListTile(
+              leading: const Icon(Icons.delete_sweep_outlined),
+              title: Text(t.settingsDeleteBackupsTitle),
+              subtitle: Text(ds.isEmpty ? t.noBackups : t.settingsBackupCount(ds.length.toString())),
+              enabled: ds.isNotEmpty,
+              onTap: () => _xoaBanSaoLuu(ds.length),
+            );
+          },
+        ),
+        ListTile(
+          leading: Icon(Icons.restart_alt, color: mauLoi),
+          title: Text(t.settingsResetTitle, style: TextStyle(color: mauLoi)),
+          subtitle: Text(t.settingsResetSubtitle),
+          onTap: _datLai,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _xoaBanSaoLuu(int soBan) async {
+    final t = AppLocalizations.of(context);
+    final dongY = await xacNhan(
+      context,
+      t.deleteBackupsConfirmBody(soBan.toString()),
+      tieuDe: t.deleteBackupsConfirmTitle,
+      dongY: t.deleteBackupsConfirmButton,
+      nguyHiem: true,
+    );
+    if (!dongY || !mounted) return;
+    final daXoa = await context.read<AppState>().xoaBanSaoLuu();
+    if (!mounted) return;
+    _taiLai();
+    thongBao(context, t.deleteBackupsDone(daXoa.toString()));
+  }
+
+  Future<void> _datLai() async {
+    final t = AppLocalizations.of(context);
+    final dongY = await xacNhan(
+      context,
+      t.resetConfirmBody,
+      tieuDe: t.resetConfirmTitle,
+      dongY: t.resetConfirmButton,
+      nguyHiem: true,
+    );
+    if (!dongY || !mounted) return;
+    final bak = await context.read<AppState>().datLaiDuLieu();
+    if (!mounted) return;
+    _taiLai();
+    thongBao(context, bak == null ? t.resetDoneNoBackup : t.resetDone(p.basename(bak)));
   }
 }
 
