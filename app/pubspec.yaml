@@ -1,0 +1,39 @@
+name: money_tracker
+description: "Quản lý tiền cá nhân: thu chi, ví, nợ, kế hoạch, sự kiện, kịch bản trả nợ."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Dịch giao diện Material (lịch chọn ngày, nút OK/Huỷ...) sang tiếng Việt.
+  flutter_localizations:
+    sdk: flutter
+  sqflite: ^2.4.6       # CSDL SQLite trên máy
+  path: ^1.9.1
+  provider: ^6.1.5+1    # quản lý trạng thái
+  fl_chart: ^1.3.2      # biểu đồ
+  sqflite_common_ffi: ^2.4.7
+  file_selector: ^1.0.3 # Android chọn ảnh bằng plugin này; Windows dùng PowerShell
+  flutter_svg: ^2.0.17
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# Thay phần Windows của file_selector bằng bản rỗng để build Windows không cần plugin native
+# (plugin native bắt buộc bật Developer Mode). Android vẫn dùng file_selector_android bình thường.
+dependency_overrides:
+  file_selector_windows:
+    path: packages/file_selector_windows_stub
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    # Mọi hình trong thư mục này đều được đóng gói; nút < > ở form mục tiêu duyệt qua chúng.
+    - assets/images/

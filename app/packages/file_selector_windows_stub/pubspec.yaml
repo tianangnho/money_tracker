@@ -1,0 +1,7 @@
+name: file_selector_windows
+description: "Bản thay thế rỗng của file_selector_windows. Windows chọn ảnh bằng PowerShell nên không cần plugin (mọi plugin Windows đều bắt buộc bật Developer Mode để tạo symlink)."
+version: 0.9.3+6
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"

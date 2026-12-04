@@ -1,0 +1,8 @@
+# Kết quả build của CMake và file APK
+/build/
+/dist/
+
+# Dữ liệu cá nhân (file sao lưu, xuất ra)
+*.db
+*.csv
+*.xlsx

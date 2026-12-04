@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.47+ đánh dấu package:flutter/material.dart là deprecated (chuyển sang material_ui),
+    # nhưng flutter_localizations (giao diện tiếng Việt) vẫn dùng nó. Khi flutter_localizations
+    # hỗ trợ material_ui thì đổi import và bỏ dòng này.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - windows/**
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    require_trailing_commas: false
